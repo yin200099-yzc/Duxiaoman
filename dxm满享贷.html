@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浦发银行&度小满金融贷款计算器平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a3a8f 0%, #1e4db7 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-top: 20px;
+        }
+        
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+        
+        .logo {
+            height: 50px;
+        }
+        
+        h1 {
+            color: white;
+            font-weight: 700;
+            font-size: 2.2rem;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+            margin-top: 5px;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            padding: 5px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .tab {
+            padding: 12px 25px;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            text-align: center;
+            flex: 1;
+        }
+        
+        .tab.active {
+            background-color: white;
+            color: #1a3a8f;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .calculator-container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 900px;
+            padding: 30px;
+            margin: 0 auto;
+            display: none;
+        }
+        
+        .calculator-container.active {
+            display: block;
+        }
+        
+        .calculator-title {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #1a3a8f;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #1a3a8f;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #ff6a00;
+            box-shadow: 0 0 0 2px rgba(255, 106, 0, 0.2);
+        }
+        
+        .locked-input {
+            background-color: #f5f7ff;
+            color: #1a3a8f;
+            font-weight: 600;
+            cursor: not-allowed;
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(to right, #ff6a00, #ff8c3a);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 106, 0, 0.4);
+        }
+        
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .result-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(to right, #f5f7ff, #e8ecff);
+            border-radius: 10px;
+            display: none;
+            border-left: 4px solid #ff6a00;
+        }
+        
+        .result-title {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #1a3a8f;
+            font-weight: 600;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #dde2ff;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            color: #666;
+        }
+        
+        .result-value {
+            font-weight: 600;
+            color: #1a3a8f;
+        }
+        
+        .highlight {
+            color: #ff6a00;
+            font-size: 1.1em;
+        }
+        
+        .explanation {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #e8f4fd;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #2c3e50;
+            line-height: 1.5;
+        }
+        
+        .explanation h3 {
+            margin-bottom: 10px;
+            color: #1a3a8f;
+        }
+        
+        .brand-footer {
+            margin-top: 20px;
+            text-align: center;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .badge {
+            display: inline-block;
+            background: #ff6a00;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+        
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .period-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .period-option {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .period-option.active {
+            border-color: #ff6a00;
+            background-color: #fff5f0;
+            color: #ff6a00;
+            font-weight: 600;
+        }
+        
+        .phase-container {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        .phase-title {
+            font-weight: 600;
+            color: #1a3a8f;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        @media (max-width: 768px) {
+            .calculator-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+                border-radius: 15px;
+            }
+            
+            .tab {
+                margin-bottom: 5px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .calculator-container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .calculator-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo-container">
+            <div class="logo">
+                <h2 style="color: white;">浦发银行&<span style="color: #00BFFF;">度</span><span style="color: #FF0000;">小满</span></h2>
+            </div>
+        </div>
+        
+        <h1>浦发度小满企业贷利率计算器</h1>
+        <p class="subtitle">选择贷款方式</p>
+    </div>
+    
+    <div class="nav-tabs">
+        <div class="tab active" data-tab="loan">等额本息</div>
+        <div class="tab" data-tab="interest-first">先息后本</div>
+        <div class="tab" data-tab="combination">3先息+12等额</div>
+    </div>
+    
+    <!-- 等额本息贷款计算器 -->
+    <div class="calculator-container active" id="loan-calculator">
+        <h2 class="calculator-title">等额本息贷款计算器</h2>
+        
+        <div class="calculator-grid">
+            <div>
+                <div class="input-group">
+                    <label for="loanAmount">
+                        <i class="fas fa-money-bill-wave"></i> 贷款金额（万元）
+                    </label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-yuan-sign input-icon"></i>
+                        <input type="number" id="loanAmount" placeholder="请输入贷款金额（万元）" min="0.1" step="0.01">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="loanTerm">
+                        <i class="fas fa-calendar-alt"></i> 还款期数（月）
+                    </label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="text" id="loanTerm" value="12" class="locked-input" readonly>
+                    </div>
+                    <small style="color: #1a3a8f; display: block; margin-top: 5px;">
+                        <i class="fas fa-info-circle"></i> 此产品固定为12期还款
+                    </small>
+                </div>
+                
+                <div class="input-group">
+                    <label for="annualRate">
+                        <i class="fas fa-percentage"></i> 年化利率（%）
+                    </label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-chart-line input-icon"></i>
+                        <input type="number" id="annualRate" placeholder="请输入年化利率" step="0.01" min="0.01">
+                    </div>
+                </div>
+                
+                <button class="calculate-btn" id="calculateBtn">
+                    <i class="fas fa-calculator"></i> 计算还款金额
+                </button>
+            </div>
+            
+            <div class="result-container" id="loanResultContainer">
+                <h2 class="result-title">计算结果</h2>
+                <div class="result-item">
+                    <span class="result-label">每月还款额</span>
+                    <span class="result-value" id="monthlyPayment">0.00 元</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">总还款金额</span>
+                    <span class="result-value highlight" id="totalPayment">0.00 元</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">总支付利息</span>
+                    <span class="result-value" id="totalInterest">0.00 元</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">月还利息</span>
+                    <span class="result-value" id="monthlyInterest">0.00 元</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">月利率（厘）</span>
+                    <span class="result-value" id="monthlyRateLi">0.000</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">还款期数</span>
+                    <span class="result-value">12个月</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="explanation">
+            <h3>等额本息说明</h3>
+            <p>等额本息还款法是指贷款期内每月以相等的额度偿还贷款本息。每月还款额计算公式如下：</p>
+            <p>每月还款额 = [贷款本金 × 月利率 × (1+月利率)^还款月数] ÷ [(1+月利率)^还款月数 - 1]</p>
+            <p style="color: red;">*上方月还利息及月利率仅供给客户参考说明，等额本息实际利率及利息算法并非如此</p>
+        </div>
+    </div>
+    
+    <!-- 先息后本贷款计算器 -->
+    <div class="calculator-container" id="interest-first-calculator">
+        <h2 class="calculator-title">先息后本贷款计算器</h2>
+        
+        <div class="calculator-grid">
+            <div>
+                <div class="input-group">
+                    <label for="interestFirstAmount">
+                        <i class="fas fa-money-bill-wave"></i> 贷款金额（万元）
+                    </label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-yuan-sign input-icon"></i>
+                        <input type="number" id="interestFirstAmount" placeholder="请输入贷款金额（万元）" min="0.1" step="0.01">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label>
+                        <i class="fas fa-calendar-alt"></i> 还款周期
+                    </label>
+                    <div class="period-options">
+                        <div class="period-option active" data-period="6">6个月</div>
+                        <div class="period-option" data-period="12">12个月</div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="interestFirstRate">
+                        <i class="fas fa-percentage"></i> 年化利率（%）
+                    </label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-chart-line input-icon"></i>
+                        <input type="number" id="interestFirstRate" placeholder="请输入年化利率" step="0.01" min="0.01">
+                    </div>
+                </div>
+                
+                <button class="calculate-btn" id="calculateInterestFirstBtn">
+                    <i class="fas fa-calculator"></i> 计算还款计划
+                </button>
+            </div>
+            
+            <div class="result-container" id="interestFirstResultContainer">
+                <h2 class="result-title">计算结果</h2>
+                <div class="result-item">
+                    <span class="result-label">每月还款利息</span>
+                    <span class="result-value" id="monthlyInterestPayment">0.00 元</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">总支付利息</span>
+                    <span class="result-value highlight" id="totalInterestPayment">0.00 元</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">到期还本金额</span>
+                    <span class="result-value" id="principalPayment">0.00 元</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">总还款金额</span>
+                    <span class="result-value" id="interestFirstTotalPayment">0.00 元</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">还款期数</span>
+                    <span class="result-value" id="interestFirstTerm">6个月</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="explanation">
+            <h3>先息后本说明</h3>
+            <p>先息后本还款法是指在贷款期限内，每月只偿还利息，到期一次性偿还本金。</p>
+            <p>每月还款利息 = 贷款本金 × 月利率</p>
+            <p>总支付利息 = 贷款本金 × 月利率 × 还款月数</p>
+            <p>其中，月利率 = 年化利率 ÷ 12</p>
+        </div>
+    </div>
+    
+    <!-- 3先息+12等额贷款计算器 -->
+    <div class="calculator-container" id="combination-calculator">
+        <h2 class="calculator-title">3先息+12等额贷款计算器</h2>
+        <p style="text-align: center; color: #666; margin-bottom: 20px;">3个月先息后本 + 12个月等额本息</p>
+        
+        <div class="calculator-grid">
+            <div>
+                <div class="input-group">
+                    <label for="combinationAmount">
+                        <i class="fas fa-money-bill-wave"></i> 贷款金额（万元）
+                    </label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-yuan-sign input-icon"></i>
+                        <input type="number" id="combinationAmount" placeholder="请输入贷款金额（万元）" min="0.1" step="0.01">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="combinationRate">
+                        <i class="fas fa-percentage"></i> 年化利率（%）
+                    </label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-chart-line input-icon"></i>
+                        <input type="number" id="combinationRate" placeholder="请输入年化利率" step="0.01" min="0.01">
+                    </div>
+                </div>
+                
+                <button class="calculate-btn" id="calculateCombinationBtn">
+                    <i class="fas fa-calculator"></i> 计算还款计划
+                </button>
+            </div>
+            
+            <div class="result-container" id="combinationResultContainer">
+                <h2 class="result-title">还款计划</h2>
+                
+                <div class="phase-container">
+                    <div class="phase-title">第一阶段：前3个月（先息后本）</div>
+                    <div class="result-item">
+                        <span class="result-label">每月还款利息</span>
+                        <span class="result-value" id="phase1Monthly">0.00 元</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">阶段总利息</span>
+                        <span class="result-value" id="phase1Total">0.00 元</span>
+                    </div>
+                </div>
+                
+                <div class="phase-container">
+                    <div class="phase-title">第二阶段：后12个月（等额本息）</div>
+                    <div class="result-item">
+                        <span class="result-label">每月还款额</span>
+                        <span class="result-value" id="phase2Monthly">0.00 元</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">阶段总还款</span>
+                        <span class="result-value" id="phase2Total">0.00 元</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">阶段总利息</span>
+                        <span class="result-value" id="phase2Interest">0.00 元</span>
+                    </div>
+                </div>
+                
+                <div class="result-item">
+                    <span class="result-label">总还款金额</span>
+                    <span class="result-value highlight" id="combinationTotalPayment">0.00 元</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">总支付利息</span>
+                    <span class="result-value highlight" id="combinationTotalInterest">0.00 元</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">还款总期数</span>
+                    <span class="result-value">15个月</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="explanation">
+            <h3>3先息+12等额贷款说明</h3>
+            <p>3先息+12等额贷款是指将两种不同的还款方式结合使用。</p>
+            <p>本计算器计算的还款方式为：前3个月采用先息后本方式，只偿还利息；后12个月采用等额本息方式，每月偿还固定金额的本息。</p>
+        </div>
+    </div>
+    
+    <div class="brand-footer">
+        <p>design by 浦发银行 <span class="badge">贷利率工具</span></p>
+    </div>
+
+    <script>
+        // 标签页切换功能
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // 移除所有标签的活动状态
+                document.querySelectorAll('.tab').forEach(t => {
+                    t.classList.remove('active');
+                });
+                
+                // 隐藏所有计算器
+                document.querySelectorAll('.calculator-container').forEach(calc => {
+                    calc.classList.remove('active');
+                });
+                
+                // 设置当前标签为活动状态
+                this.classList.add('active');
+                
+                // 显示对应的计算器
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(`${tabId}-calculator`).classList.add('active');
+            });
+        });
+        
+        // 等额本息贷款计算器功能
+        document.getElementById('calculateBtn').addEventListener('click', function() {
+            // 获取输入值
+            const loanAmountInWan = parseFloat(document.getElementById('loanAmount').value);
+            const loanAmount = loanAmountInWan * 10000; // 转换为元
+            const loanTerm = 12; // 固定为12个月
+            const annualRate = parseFloat(document.getElementById('annualRate').value);
+            
+            // 验证输入
+            if (isNaN(loanAmountInWan) || isNaN(annualRate) || 
+                loanAmountInWan <= 0 || annualRate <= 0) {
+                alert('请输入有效的数值！');
+                return;
+            }
+            
+            // 计算月利率
+            const monthlyRate = annualRate / 100 / 12;
+            
+            // 计算每月还款额
+            const monthlyPayment = loanAmount * monthlyRate * Math.pow(1 + monthlyRate, loanTerm) / 
+                                  (Math.pow(1 + monthlyRate, loanTerm) - 1);
+            
+            // 计算总还款金额
+            const totalPayment = monthlyPayment * loanTerm;
+            
+            // 计算总支付利息
+            const totalInterest = totalPayment - loanAmount;
+            
+            // 计算月还利息（平均）
+            const monthlyInterest = totalInterest / loanTerm;
+            
+            // 计算月利率（厘）
+            // 1厘 = 0.1%，所以月利率（厘）= (月还利息 / 贷款本金) * 1000
+            const monthlyRateLi = (monthlyInterest / loanAmount) * 1000;
+            
+            // 显示结果
+            document.getElementById('monthlyPayment').textContent = monthlyPayment.toFixed(2) + ' 元';
+            document.getElementById('totalPayment').textContent = totalPayment.toFixed(2) + ' 元';
+            document.getElementById('totalInterest').textContent = totalInterest.toFixed(2) + ' 元';
+            document.getElementById('monthlyInterest').textContent = monthlyInterest.toFixed(2) + ' 元';
+            document.getElementById('monthlyRateLi').textContent = monthlyRateLi.toFixed(3) + ' 厘';
+            
+            // 显示结果容器
+            document.getElementById('loanResultContainer').style.display = 'block';
+        });
+        
+        // 先息后本贷款计算器功能
+        // 还款周期选项切换
+        document.querySelectorAll('.period-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.period-option').forEach(opt => {
+                    opt.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+        
+        document.getElementById('calculateInterestFirstBtn').addEventListener('click', function() {
+            // 获取输入值
+            const loanAmountInWan = parseFloat(document.getElementById('interestFirstAmount').value);
+            const loanAmount = loanAmountInWan * 10000; // 转换为元
+            const annualRate = parseFloat(document.getElementById('interestFirstRate').value);
+            
+            // 获取选择的还款周期
+            const selectedPeriod = document.querySelector('.period-option.active').getAttribute('data-period');
+            const loanTerm = parseInt(selectedPeriod);
+            
+            // 验证输入
+            if (isNaN(loanAmountInWan) || isNaN(annualRate) || 
+                loanAmountInWan <= 0 || annualRate <= 0) {
+                alert('请输入有效的数值！');
+                return;
+            }
+            
+            // 计算月利率
+            const monthlyRate = annualRate / 100 / 12;
+            
+            // 计算每月还款利息
+            const monthlyInterestPayment = loanAmount * monthlyRate;
+            
+            // 计算总支付利息
+            const totalInterestPayment = monthlyInterestPayment * loanTerm;
+            
+            // 计算总还款金额
+            const totalPayment = loanAmount + totalInterestPayment;
+            
+            // 显示结果
+            document.getElementById('monthlyInterestPayment').textContent = monthlyInterestPayment.toFixed(2) + ' 元';
+            document.getElementById('totalInterestPayment').textContent = totalInterestPayment.toFixed(2) + ' 元';
+            document.getElementById('principalPayment').textContent = loanAmount.toFixed(2) + ' 元';
+            document.getElementById('interestFirstTotalPayment').textContent = totalPayment.toFixed(2) + ' 元';
+            document.getElementById('interestFirstTerm').textContent = loanTerm + '个月';
+            
+            // 显示结果容器
+            document.getElementById('interestFirstResultContainer').style.display = 'block';
+        });
+        
+        // 组合贷款计算器功能
+        document.getElementById('calculateCombinationBtn').addEventListener('click', function() {
+            // 获取输入值
+            const loanAmountInWan = parseFloat(document.getElementById('combinationAmount').value);
+            const loanAmount = loanAmountInWan * 10000; // 转换为元
+            const annualRate = parseFloat(document.getElementById('combinationRate').value);
+            
+            // 验证输入
+            if (isNaN(loanAmountInWan) || isNaN(annualRate) || 
+                loanAmountInWan <= 0 || annualRate <= 0) {
+                alert('请输入有效的数值！');
+                return;
+            }
+            
+            // 计算月利率
+            const monthlyRate = annualRate / 100 / 12;
+            
+            // 第一阶段：前3个月先息后本
+            const phase1Monthly = loanAmount * monthlyRate; // 每月还款利息
+            const phase1Total = phase1Monthly * 3; // 阶段总利息
+            
+            // 第二阶段：后12个月等额本息
+            // 计算每月还款额
+            const phase2Monthly = loanAmount * monthlyRate * Math.pow(1 + monthlyRate, 12) / 
+                                  (Math.pow(1 + monthlyRate, 12) - 1);
+            
+            // 计算阶段总还款
+            const phase2Total = phase2Monthly * 12;
+            
+            // 计算阶段总利息
+            const phase2Interest = phase2Total - loanAmount;
+            
+            // 计算总还款金额和总利息
+            const totalPayment = phase1Total + phase2Total;
+            const totalInterest = phase1Total + phase2Interest;
+            
+            // 显示结果
+            document.getElementById('phase1Monthly').textContent = phase1Monthly.toFixed(2) + ' 元';
+            document.getElementById('phase1Total').textContent = phase1Total.toFixed(2) + ' 元';
+            document.getElementById('phase2Monthly').textContent = phase2Monthly.toFixed(2) + ' 元';
+            document.getElementById('phase2Total').textContent = phase2Total.toFixed(2) + ' 元';
+            document.getElementById('phase2Interest').textContent = phase2Interest.toFixed(2) + ' 元';
+            document.getElementById('combinationTotalPayment').textContent = totalPayment.toFixed(2) + ' 元';
+            document.getElementById('combinationTotalInterest').textContent = totalInterest.toFixed(2) + ' 元';
+            
+            // 显示结果容器
+            document.getElementById('combinationResultContainer').style.display = 'block';
+        });
+    </script>
+</body>
+</html>
